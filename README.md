@@ -12,24 +12,21 @@ Instead of just a snake, think of it as a small event-driven system running on y
 The snake crawls the contribution grid one cell at a time — a true, contiguous Snake that can never overlap its own body or detach from it — hunting toward your commits and eating each one as it reaches it.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MikeYC-Wang/WolverineCommit.Snake/output/dist/contribution-title-dark.svg" />
-  <img src="https://raw.githubusercontent.com/MikeYC-Wang/WolverineCommit.Snake/output/dist/contribution-title-light.svg" width="100%" alt="港の軌跡 — Contribution Snake" />
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MikeYC-Wang/WolverineCommit.Snake/output/dist/contribution-snake-dark.svg" />
-  <img src="https://raw.githubusercontent.com/MikeYC-Wang/WolverineCommit.Snake/output/dist/contribution-snake-light.svg" width="100%" alt="Mike Wang GitHub Contribution Snake" />
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MikeYC-Wang/WolverineCommit.Snake/output/dist/contribution-harbor-dark-mobile.svg" />
+  <source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/MikeYC-Wang/WolverineCommit.Snake/output/dist/contribution-harbor-light-mobile.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MikeYC-Wang/WolverineCommit.Snake/output/dist/contribution-harbor-dark.svg" />
+  <img src="https://raw.githubusercontent.com/MikeYC-Wang/WolverineCommit.Snake/output/dist/contribution-harbor-light.svg" width="100%" alt="港の軌跡 — Minato Contribution Snake" />
 </picture>
 
 ## Usage
 
-Copy the two `<picture>` blocks above into your profile README for **Minato — Morning Harbor** (light) and **Minato — Harbor Lights** (dark). Both use the same contribution data and route. The original `output` URL remains available for a dark-only embed:
+Copy the single `<picture>` block above into your profile README for **Minato — Morning Harbor** (light) and **Minato — Harbor Lights** (dark). Both use the same contribution data and route. The original `output` URL remains available for a dark-only embed:
 
 ```markdown
 ![wolverine-snake](https://raw.githubusercontent.com/MikeYC-Wang/WolverineCommit.Snake/output/dist/wolverine-snake.svg)
 ```
 
-A GitHub Actions workflow (`.github/workflows/generate-snake.yml`) regenerates all five SVGs daily at 00:00 UTC, on every push to `main`, and on manual dispatch, then publishes them to `dist/` on `output`. The new URLs become available after the first successful run with these changes.
+A GitHub Actions workflow (`.github/workflows/generate-snake.yml`) regenerates all nine SVGs daily at 00:00 UTC, on every push to `main`, and on manual dispatch, then publishes them to `dist/` on `output`. The new URLs become available after the first successful run with these changes.
 
 ## Running locally
 
@@ -46,7 +43,9 @@ npm test        # vitest unit tests, including adversarial pathfinding fixtures
 npm run build   # TypeScript -> dist/
 ```
 
-The default output generates both titles and snakes alongside `dist/wolverine-snake.svg`. A custom `--output` path writes only the dark snake. Edit [theme.ts](./src/render/theme.ts) for colors and timing. The SVGs are transparent; the title lettering is outlined from Noto Serif TC and requires no font downloads.
+The default output includes four opaque harbor panels, the original separate titles and snakes, and `dist/wolverine-snake.svg`. The profile switches to the 640-wide panels at 640 CSS pixels to match Minato Harbor. Keep a blank line between the two pictures in Markdown.
+
+Edit [harborStyle.ts](./src/render/harborStyle.ts) for panel geometry and colors, and [theme.ts](./src/render/theme.ts) for shared snake colors and timing. A custom `--output` path writes only the original dark snake.
 
 ## License
 

@@ -4,6 +4,7 @@ import path from "node:path";
 import { fetchContributions } from "./data/fetchContributions.js";
 import { DEFAULT_SNAKE_BODY_LENGTH, solveSnakePath } from "./pathfinding/solveSnakePath.js";
 import { svgDimensionsFor } from "./render/layout.js";
+import { renderHarbor } from "./render/renderHarbor.js";
 import { renderGrid } from "./render/renderGrid.js";
 import { renderSnake } from "./render/renderSnake.js";
 import { renderTitle } from "./render/renderTitle.js";
@@ -89,11 +90,15 @@ async function main(): Promise<void> {
   await writeFile(args.output, dark, "utf8");
   if (path.resolve(args.output) === path.resolve(DEFAULT_OUTPUT_PATH)) {
     for (const [mode, theme] of Object.entries(themes)) {
+      for (const mobile of [false, true]) {
+        const file = `contribution-harbor-${mode}${mobile ? "-mobile" : ""}.svg`;
+        await writeFile(path.join(directory, file), renderHarbor(grid, solution, mode as keyof typeof themes, mobile), "utf8");
+      }
       const snake = mode === "dark" ? dark : render(theme);
       await writeFile(path.join(directory, `contribution-snake-${mode}.svg`), snake, "utf8");
       await writeFile(path.join(directory, `contribution-title-${mode}.svg`), renderTitle(width, theme), "utf8");
     }
-    console.log(`Wrote Minato light and dark titles and snakes to ${directory}.`);
+    console.log(`Wrote Minato light and dark harbors, titles and snakes to ${directory}.`);
   }
 
   console.log(

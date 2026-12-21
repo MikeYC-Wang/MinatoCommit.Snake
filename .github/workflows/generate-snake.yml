@@ -33,7 +33,7 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Generate Minato titles and snake SVGs
+      - name: Generate Minato harbor and legacy SVGs
         env:
           # The default GITHUB_TOKEN cannot read a user's contribution
           # calendar (that's user-scoped data, not repo-scoped). Add a
@@ -49,7 +49,7 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/wolverine-snake-output
-          files=(dist/wolverine-snake.svg dist/contribution-{snake,title}-{light,dark}.svg)
+          files=(dist/wolverine-snake.svg dist/contribution-{snake,title,harbor}-{light,dark}.svg dist/contribution-harbor-{light,dark}-mobile.svg)
           cp "${files[@]}" /tmp/wolverine-snake-output/
 
           git config user.name "github-actions[bot]"
