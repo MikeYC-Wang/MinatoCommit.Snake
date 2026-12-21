@@ -33,7 +33,7 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Generate snake SVG
+      - name: Generate Minato titles and snake SVGs
         env:
           # The default GITHUB_TOKEN cannot read a user's contribution
           # calendar (that's user-scoped data, not repo-scoped). Add a
@@ -49,7 +49,8 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/wolverine-snake-output
-          cp dist/wolverine-snake.svg /tmp/wolverine-snake-output/wolverine-snake.svg
+          files=(dist/wolverine-snake.svg dist/contribution-{snake,title}-{light,dark}.svg)
+          cp "${files[@]}" /tmp/wolverine-snake-output/
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -63,9 +64,9 @@ jobs:
           fi
 
           mkdir -p dist
-          cp /tmp/wolverine-snake-output/wolverine-snake.svg dist/wolverine-snake.svg
+          cp /tmp/wolverine-snake-output/*.svg dist/
 
-          git add dist/wolverine-snake.svg
+          git add "${files[@]}"
           if git diff --cached --quiet; then
             echo "No changes to publish."
           else

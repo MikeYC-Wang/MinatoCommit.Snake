@@ -1,12 +1,6 @@
 import type { SnakePathStep } from "../pathfinding/solveSnakePath.js";
 import { cellCenter } from "./layout.js";
-import {
-  ANIMATION_TIMING,
-  SNAKE_BODY_CONNECTOR_COLOR,
-  SNAKE_BODY_FILL,
-  SNAKE_HEAD_BORDER,
-  SNAKE_HEAD_FILL,
-} from "./theme.js";
+import { ANIMATION_TIMING, themes, type Theme } from "./theme.js";
 import { buildLoopTimeline, computeStepDurationsMs } from "./timeline.js";
 
 const HEAD_SIZE_PX = 9;
@@ -74,22 +68,21 @@ function nodeMotion(
   );
 }
 
-function bodyNode(segmentIndex: number, cellFraction: number, moveFraction: number, totalDurationMs: number): string {
+function bodyNode(motion: string, inner: string, stroke: string): string {
   return (
-    `<g>${nodeMotion(segmentIndex, cellFraction, moveFraction, totalDurationMs)}` +
+    `<g>${motion}` +
     `<rect x="${-BODY_SIZE_PX / 2}" y="${-BODY_SIZE_PX / 2}" width="${BODY_SIZE_PX}" height="${BODY_SIZE_PX}" ` +
-    `rx="${BODY_CORNER_RADIUS_PX}" ry="${BODY_CORNER_RADIUS_PX}" fill="${SNAKE_BODY_FILL}" ` +
-    `stroke="${SNAKE_BODY_CONNECTOR_COLOR}" stroke-width="1"/></g>`
+    `rx="${BODY_CORNER_RADIUS_PX}" ry="${BODY_CORNER_RADIUS_PX}" fill="${inner}" ` +
+    `stroke="${stroke}" stroke-width="1.5"/></g>`
   );
 }
 
-function headNode(cellFraction: number, moveFraction: number, totalDurationMs: number): string {
+function headShape(snake: Theme["snake"]): string {
   return (
-    `<g id="wolverine-snake-head">${nodeMotion(0, cellFraction, moveFraction, totalDurationMs)}` +
     `<rect x="${-HEAD_SIZE_PX / 2}" y="${-HEAD_SIZE_PX / 2}" width="${HEAD_SIZE_PX}" height="${HEAD_SIZE_PX}" ` +
-    `rx="${HEAD_CORNER_RADIUS_PX}" ry="${HEAD_CORNER_RADIUS_PX}" fill="${SNAKE_HEAD_FILL}" ` +
-    `stroke="${SNAKE_HEAD_BORDER}" stroke-width="1.5"/>` +
-    `<path d="${ARROW_PATH}" fill="${SNAKE_HEAD_BORDER}"/></g>`
+    `rx="${HEAD_CORNER_RADIUS_PX}" ry="${HEAD_CORNER_RADIUS_PX}" fill="${snake.inner}" ` +
+    `stroke="${snake.head}" stroke-width="1.5"/>` +
+    `<path d="${ARROW_PATH}" fill="${snake.direction}"/>`
   );
 }
 
@@ -103,7 +96,7 @@ function headNode(cellFraction: number, moveFraction: number, totalDurationMs: n
  * re-rasterisation), which is what keeps it smooth. The head's arrow uses
  * `rotate="auto"` so it always faces the direction of travel.
  */
-export function renderSnake(steps: readonly SnakePathStep[], bodyLength: number): string {
+export function renderSnake(steps: readonly SnakePathStep[], bodyLength: number, theme: Theme = themes.dark): string {
   if (steps.length === 0) return "";
 
   const centers = steps.map((step) => cellCenter(step.cell));
@@ -113,10 +106,7 @@ export function renderSnake(steps: readonly SnakePathStep[], bodyLength: number)
     const p = centers[0]!;
     return (
       `<g id="wolverine-snake"><g id="wolverine-snake-head" transform="translate(${roundPx(p.x)},${roundPx(p.y)})">` +
-      `<rect x="${-HEAD_SIZE_PX / 2}" y="${-HEAD_SIZE_PX / 2}" width="${HEAD_SIZE_PX}" height="${HEAD_SIZE_PX}" ` +
-      `rx="${HEAD_CORNER_RADIUS_PX}" ry="${HEAD_CORNER_RADIUS_PX}" fill="${SNAKE_HEAD_FILL}" ` +
-      `stroke="${SNAKE_HEAD_BORDER}" stroke-width="1.5"/>` +
-      `<path d="${ARROW_PATH}" fill="${SNAKE_HEAD_BORDER}"/></g></g>`
+      `${headShape(theme.snake)}</g></g>`
     );
   }
 
@@ -134,8 +124,11 @@ export function renderSnake(steps: readonly SnakePathStep[], bodyLength: number)
   // Furthest body segment first so the head (drawn last) sits on top.
   const bodyNodes: string[] = [];
   for (let segment = bodyLength; segment >= 1; segment -= 1) {
-    bodyNodes.push(bodyNode(segment, cellFraction, moveFraction, totalDurationMs));
+    const motion = nodeMotion(segment, cellFraction, moveFraction, totalDurationMs);
+    const stroke = segment === bodyLength ? theme.snake.tail : theme.snake.body;
+    bodyNodes.push(bodyNode(motion, theme.snake.inner, stroke));
   }
 
-  return `<g id="wolverine-snake">${route}${bodyNodes.join("")}${headNode(cellFraction, moveFraction, totalDurationMs)}</g>`;
+  const head = `<g id="wolverine-snake-head">${nodeMotion(0, cellFraction, moveFraction, totalDurationMs)}${headShape(theme.snake)}</g>`;
+  return `<g id="wolverine-snake">${route}${bodyNodes.join("")}${head}</g>`;
 }

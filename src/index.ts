@@ -6,6 +6,8 @@ import { DEFAULT_SNAKE_BODY_LENGTH, solveSnakePath } from "./pathfinding/solveSn
 import { svgDimensionsFor } from "./render/layout.js";
 import { renderGrid } from "./render/renderGrid.js";
 import { renderSnake } from "./render/renderSnake.js";
+import { renderTitle } from "./render/renderTitle.js";
+import { themes, type Theme } from "./render/theme.js";
 
 const DEFAULT_OUTPUT_PATH = "dist/wolverine-snake.svg";
 
@@ -74,15 +76,25 @@ async function main(): Promise<void> {
   const solution = solveSnakePath(grid, { bodyLength: args.bodyLength });
   const { width, height } = svgDimensionsFor(grid);
 
-  const svg = renderSvgDocument(
+  const render = (theme: Theme) => renderSvgDocument(
     width,
     height,
-    renderGrid(grid, solution.steps),
-    renderSnake(solution.steps, solution.bodyLength),
+    renderGrid(grid, solution.steps, theme),
+    renderSnake(solution.steps, solution.bodyLength, theme),
   );
 
-  await mkdir(path.dirname(args.output), { recursive: true });
-  await writeFile(args.output, svg, "utf8");
+  const directory = path.dirname(args.output);
+  await mkdir(directory, { recursive: true });
+  const dark = render(themes.dark);
+  await writeFile(args.output, dark, "utf8");
+  if (path.resolve(args.output) === path.resolve(DEFAULT_OUTPUT_PATH)) {
+    for (const [mode, theme] of Object.entries(themes)) {
+      const snake = mode === "dark" ? dark : render(theme);
+      await writeFile(path.join(directory, `contribution-snake-${mode}.svg`), snake, "utf8");
+      await writeFile(path.join(directory, `contribution-title-${mode}.svg`), renderTitle(width, theme), "utf8");
+    }
+    console.log(`Wrote Minato light and dark titles and snakes to ${directory}.`);
+  }
 
   console.log(
     `Wrote ${args.output} (${solution.eatenContributionCount}/${solution.totalContributedCells} ` +

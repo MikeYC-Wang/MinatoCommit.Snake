@@ -1,6 +1,6 @@
 import type { SnakePathStep } from "../pathfinding/solveSnakePath.js";
 import { cellKey, type ContributionGrid } from "../types.js";
-import { ANIMATION_TIMING, CONTRIBUTION_LEVEL_COLORS } from "./theme.js";
+import { ANIMATION_TIMING, themes, type Theme } from "./theme.js";
 import { CELL_SIZE_PX, cellTopLeft } from "./layout.js";
 import { buildLoopTimeline, computeStepDurationsMs } from "./timeline.js";
 
@@ -69,14 +69,18 @@ function buildFillKeyframes(
 
 /**
  * Renders the background grid: one `<rect>` per calendar cell, using
- * GitHub's dark contribution palette as its resting color. When `steps` is
+ * the selected theme's palette as its resting color. When `steps` is
  * supplied, cells the snake eats also get a color-fade `<animate>` timed to
  * the shared loop timeline (see timeline.ts) so eating a cell is a visible
  * state change rather than a silent no-op -- the project owner's "eaten
  * cells don't look eaten" report. Cells the snake never eats (including
  * every level-0 cell, which never gets eaten) stay fully static, as before.
  */
-export function renderGrid(grid: ContributionGrid, steps: readonly SnakePathStep[] = []): string {
+export function renderGrid(
+  grid: ContributionGrid,
+  steps: readonly SnakePathStep[] = [],
+  theme: Theme = themes.dark,
+): string {
   const { stepDurationMs, loopResetPauseMs, cellEatenFadeMs } = ANIMATION_TIMING;
 
   let eatenAtMsByCell: ReadonlyMap<string, number> | null = null;
@@ -102,7 +106,7 @@ export function renderGrid(grid: ContributionGrid, steps: readonly SnakePathStep
     for (const day of week) {
       const cell = { weekIndex: day.weekIndex, dayIndex: day.dayIndex };
       const { x, y } = cellTopLeft(cell);
-      const originalFill = CONTRIBUTION_LEVEL_COLORS[day.level];
+      const originalFill = theme.grid[day.level];
       const eatenAtMs = eatenAtMsByCell?.get(cellKey(cell));
 
       const attrs =
@@ -117,7 +121,7 @@ export function renderGrid(grid: ContributionGrid, steps: readonly SnakePathStep
 
       const { keyTimes, values } = buildFillKeyframes(
         originalFill,
-        CONTRIBUTION_LEVEL_COLORS[0],
+        theme.grid[0],
         eatenAtMs,
         totalDurationMs,
         cellEatenFadeMs,

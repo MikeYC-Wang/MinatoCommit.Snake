@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SnakePathStep } from "../pathfinding/solveSnakePath.js";
 import type { ContributionDay, ContributionGrid, ContributionLevel } from "../types.js";
-import { CONTRIBUTION_LEVEL_COLORS } from "./theme.js";
+import { themes } from "./theme.js";
 import { renderGrid } from "./renderGrid.js";
 
 function gridWithLevels(levels: ContributionLevel[]): ContributionGrid {
@@ -45,12 +45,14 @@ describe("renderGrid", () => {
     expect((svg.match(/<rect/g) ?? []).length).toBe(5);
   });
 
-  it("uses the exact hex codes from theme.ts for each contribution level", () => {
+  it.each(["light", "dark"] as const)("preserves level order and eaten colors in %s mode", (mode) => {
     const grid = gridWithLevels([0, 1, 2, 3, 4]);
-    const svg = renderGrid(grid);
-    for (const level of [0, 1, 2, 3, 4] as ContributionLevel[]) {
-      expect(svg).toContain(`fill="${CONTRIBUTION_LEVEL_COLORS[level]}"`);
+    const theme = themes[mode];
+    const svg = renderGrid(grid, [step(4)], theme);
+    for (const day of grid.weeks[0]!) {
+      expect(rectFor(svg, day.date)).toContain(`fill="${theme.grid[day.level]}"`);
     }
+    expect(svg).toContain(`values="${theme.grid[4]};${theme.grid[0]};${theme.grid[0]};${theme.grid[4]}"`);
   });
 
   it("does not animate any cell when no steps are supplied (default behavior unchanged)", () => {
@@ -76,9 +78,9 @@ describe("renderGrid", () => {
     const keyTimes = keyTimesMatch![1]!.split(";").map(Number);
 
     // Starts at its original (level 4) color...
-    expect(values[0]).toBe(CONTRIBUTION_LEVEL_COLORS[4]);
+    expect(values[0]).toBe(themes.dark.grid[4]);
     // ...fades to the empty-cell color once eaten...
-    expect(values).toContain(CONTRIBUTION_LEVEL_COLORS[0]);
+    expect(values).toContain(themes.dark.grid[0]);
     // ...and keyTimes are strictly increasing, ending exactly at 1.
     for (let i = 1; i < keyTimes.length; i += 1) {
       expect(keyTimes[i]!).toBeGreaterThan(keyTimes[i - 1]!);
@@ -94,7 +96,7 @@ describe("renderGrid", () => {
 
     const uneatenRect = rectFor(svg, "2026-01-02");
     expect(uneatenRect).not.toContain("<animate");
-    expect(uneatenRect).toContain(`fill="${CONTRIBUTION_LEVEL_COLORS[4]}"`);
+    expect(uneatenRect).toContain(`fill="${themes.dark.grid[4]}"`);
   });
 
   it("does not animate a level-0 (never contributed) cell even if steps are supplied", () => {
@@ -118,7 +120,7 @@ describe("renderGrid", () => {
       const valuesMatch = rect.match(/values="([^"]+)"/);
       expect(valuesMatch).not.toBeNull();
       const values = valuesMatch![1]!.split(";");
-      expect(values.at(-1)).toBe(CONTRIBUTION_LEVEL_COLORS[level]);
+      expect(values.at(-1)).toBe(themes.dark.grid[level]);
     });
   });
 });

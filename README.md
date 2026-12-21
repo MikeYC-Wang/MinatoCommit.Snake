@@ -11,15 +11,25 @@ Instead of just a snake, think of it as a small event-driven system running on y
 
 The snake crawls the contribution grid one cell at a time — a true, contiguous Snake that can never overlap its own body or detach from it — hunting toward your commits and eating each one as it reaches it.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MikeYC-Wang/WolverineCommit.Snake/output/dist/contribution-title-dark.svg" />
+  <img src="https://raw.githubusercontent.com/MikeYC-Wang/WolverineCommit.Snake/output/dist/contribution-title-light.svg" width="100%" alt="港の軌跡 — Contribution Snake" />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MikeYC-Wang/WolverineCommit.Snake/output/dist/contribution-snake-dark.svg" />
+  <img src="https://raw.githubusercontent.com/MikeYC-Wang/WolverineCommit.Snake/output/dist/contribution-snake-light.svg" width="100%" alt="Mike Wang GitHub Contribution Snake" />
+</picture>
+
 ## Usage
 
-Embed the generated SVG directly from the `output` branch:
+Copy the two `<picture>` blocks above into your profile README for **Minato — Morning Harbor** (light) and **Minato — Harbor Lights** (dark). Both use the same contribution data and route. The original `output` URL remains available for a dark-only embed:
 
 ```markdown
 ![wolverine-snake](https://raw.githubusercontent.com/MikeYC-Wang/WolverineCommit.Snake/output/dist/wolverine-snake.svg)
 ```
 
-A GitHub Actions workflow (`.github/workflows/generate-snake.yml`) regenerates the SVG daily at 00:00 UTC, on every push to `main`, and on manual dispatch, then publishes it to the `output` branch so it never pollutes `main`'s history.
+A GitHub Actions workflow (`.github/workflows/generate-snake.yml`) regenerates all five SVGs daily at 00:00 UTC, on every push to `main`, and on manual dispatch, then publishes them to `dist/` on `output`. The new URLs become available after the first successful run with these changes.
 
 ## Running locally
 
@@ -36,7 +46,7 @@ npm test        # vitest unit tests, including adversarial pathfinding fixtures
 npm run build   # TypeScript -> dist/
 ```
 
-See `docs/tech-stack.md` and `docs/visual-design.md` for the full design rationale, color codes, and animation timing.
+The default output generates both titles and snakes alongside `dist/wolverine-snake.svg`. A custom `--output` path writes only the dark snake. Edit [theme.ts](./src/render/theme.ts) for colors and timing. The SVGs are transparent; the title lettering is outlined from Noto Serif TC and requires no font downloads.
 
 ## License
 

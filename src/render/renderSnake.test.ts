@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SnakePathStep } from "../pathfinding/solveSnakePath.js";
 import { cellCenter } from "./layout.js";
-import { SNAKE_BODY_FILL, SNAKE_HEAD_BORDER, SNAKE_HEAD_FILL } from "./theme.js";
+import { themes } from "./theme.js";
 import { renderSnake } from "./renderSnake.js";
 
 /** Builds a straight run of adjacent single-hop steps along a row of cells. */
@@ -25,16 +25,18 @@ describe("renderSnake", () => {
     expect(renderSnake([], 10)).toBe("");
   });
 
-  it("renders one shared route path, one head, and one group per body segment", () => {
+  it.each(["light", "dark"] as const)("colors the trailing segment and directional head in %s mode", (mode) => {
     const bodyLength = 4;
-    const svg = renderSnake(adjacentSteps(8), bodyLength);
+    const { snake } = themes[mode];
+    const svg = renderSnake(adjacentSteps(8), bodyLength, themes[mode]);
 
     expect(svg).toContain('id="wolverine-snake-route"');
     expect(svg).toContain('id="wolverine-snake-head"');
-    expect(svg).toContain(`fill="${SNAKE_HEAD_FILL}"`);
-    expect(svg).toContain(`stroke="${SNAKE_HEAD_BORDER}"`);
-    // One body rect per segment (fill = body color), plus the head has none of that fill.
-    expect((svg.match(new RegExp(`fill="${SNAKE_BODY_FILL}"`, "g")) ?? []).length).toBe(bodyLength);
+    expect([...svg.matchAll(/<rect [^>]*stroke="([^"]+)"/g)].map(m => m[1])).toEqual([
+      snake.tail, snake.body, snake.body, snake.body, snake.head,
+    ]);
+    expect(svg).toContain(`fill="${snake.inner}" stroke="${snake.head}"`);
+    expect(svg).toContain(`d="M 3.5 0 L -1.5 -2.5 L -1.5 2.5 Z" fill="${snake.direction}"`);
     // One animateMotion per node: bodyLength body segments + 1 head.
     expect((svg.match(/<animateMotion/g) ?? []).length).toBe(bodyLength + 1);
   });
